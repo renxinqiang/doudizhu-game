@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>锦绣斗地主 · 典藏茶室版</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script defer src="js/rules.js"></script>
+  <script defer src="js/ai.js"></script>
+  <script defer src="js/game.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/ui.js"></script>
+</head>
+<body>
+  <div id="app" class="wood-frame">
+    <div class="table-felt" id="table-felt">
+      <!-- Subtle decorative felt corner ornaments -->
+      <div class="felt-corner felt-corner-tl" aria-hidden="true"></div>
+      <div class="felt-corner felt-corner-tr" aria-hidden="true"></div>
+      <div class="felt-corner felt-corner-bl" aria-hidden="true"></div>
+      <div class="felt-corner felt-corner-br" aria-hidden="true"></div>
+
+      <!-- TOP HUD BAR -->
+      <header class="hud-bar">
+        <div class="hud-brand">
+          <div class="brand-seal" aria-hidden="true">锦</div>
+          <div class="brand-text">
+            <h1 class="brand-title">锦绣斗地主</h1>
+            <span class="brand-sub">典藏茶室牌局</span>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <div class="bottom-cards-tray" title="地主底牌">
+            <span class="tray-label">底牌</span>
+            <div class="bottom-cards-slots" id="bottom-cards-slots">
+              <div class="mini-card face-down"><div class="card-back-pattern"></div></div>
+              <div class="mini-card face-down"><div class="card-back-pattern"></div></div>
+              <div class="mini-card face-down"><div class="card-back-pattern"></div></div>
+            </div>
+          </div>
+
+          <div class="score-badges">
+            <div class="hud-pill">
+              <span class="pill-label">底分</span>
+              <span class="pill-value" id="hud-base-score">0</span>
+            </div>
+            <div class="hud-pill hud-pill-multiplier" id="hud-multiplier-pill">
+              <span class="pill-label">倍数</span>
+              <span class="pill-value" id="hud-multiplier">×1</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <div class="player-wealth-box">
+            <div class="wealth-item" title="当前欢乐豆">
+              <span class="bean-icon" aria-hidden="true">豆</span>
+              <span class="wealth-value" id="hud-beans">3,000</span>
+            </div>
+            <div class="wealth-divider"></div>
+            <div class="stats-item" id="hud-stats" title="胜 / 负 战绩">
+              <span class="stats-record">0胜 0负</span>
+              <span class="streak-badge hidden" id="hud-streak">连胜 0</span>
+            </div>
+          </div>
+
+          <div class="hud-actions">
+            <button type="button" class="hud-btn" id="btn-rules" title="查看斗地主规则与快捷键">
+              <span class="hud-btn-icon">卷</span>
+              <span>规则说明</span>
+            </button>
+            <button type="button" class="hud-btn" id="btn-mute" title="切换音效开关" aria-pressed="false">
+              <span class="hud-btn-icon" id="mute-icon">🔊</span>
+              <span id="mute-label">音效</span>
+            </button>
+            <button type="button" class="hud-btn hud-btn-restart" id="btn-restart" title="重新开始新一局">
+              <span class="hud-btn-icon">↻</span>
+              <span>重新开局</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- MAIN TABLE ARENA -->
+      <main class="table-arena">
+        <!-- LEFT OPPONENT: SEAT 2 (玉面书生) -->
+        <aside class="seat-panel seat-left" id="seat-panel-2" data-seat="2">
+          <div class="avatar-card">
+            <div class="avatar-ring">
+              <div class="avatar-medallion avatar-scholar">书</div>
+              <span class="role-badge hidden" id="role-badge-2"></span>
+            </div>
+            <div class="seat-meta">
+              <div class="seat-name" id="seat-name-2">玉面书生</div>
+              <div class="seat-turn-tag hidden" id="turn-tag-2">思考中…</div>
+            </div>
+          </div>
+          <div class="opponent-hand-summary">
+            <div class="card-stack-visual" id="card-stack-2" aria-hidden="true"></div>
+            <div class="card-count-badge" id="card-count-2">
+              <span class="count-num">17</span>
+              <span class="count-unit">张</span>
+            </div>
+            <div class="warning-tag hidden" id="warning-tag-2">报单!</div>
+          </div>
+        </aside>
+
+        <!-- CENTER TABLE FELT & PLAYED CARDS -->
+        <section class="center-arena" aria-live="polite">
+          <div class="felt-watermark" aria-hidden="true">
+            <span class="watermark-char">锦绣</span>
+          </div>
+
+          <!-- Top status banner on felt -->
+          <div class="table-status-bar">
+            <div class="status-toast" id="table-message">点击「开始游戏」入座开局</div>
+          </div>
+
+          <!-- Spatial played cards / speech bubbles -->
+          <div class="played-stage">
+            <div class="played-zone played-zone-left" id="played-zone-2"></div>
+            <div class="played-zone played-zone-right" id="played-zone-1"></div>
+            <div class="played-zone played-zone-bottom" id="played-zone-0"></div>
+          </div>
+        </section>
+
+        <!-- RIGHT OPPONENT: SEAT 1 (青云居士) -->
+        <aside class="seat-panel seat-right" id="seat-panel-1" data-seat="1">
+          <div class="avatar-card">
+            <div class="avatar-ring">
+              <div class="avatar-medallion avatar-sage">云</div>
+              <span class="role-badge hidden" id="role-badge-1"></span>
+            </div>
+            <div class="seat-meta">
+              <div class="seat-name" id="seat-name-1">青云居士</div>
+              <div class="seat-turn-tag hidden" id="turn-tag-1">思考中…</div>
+            </div>
+          </div>
+          <div class="opponent-hand-summary">
+            <div class="card-stack-visual" id="card-stack-1" aria-hidden="true"></div>
+            <div class="card-count-badge" id="card-count-1">
+              <span class="count-num">17</span>
+              <span class="count-unit">张</span>
+            </div>
+            <div class="warning-tag hidden" id="warning-tag-1">报单!</div>
+          </div>
+        </aside>
+      </main>
+
+      <!-- BOTTOM PLAYER AREA: CONTROLS + HAND -->
+      <section class="human-zone" id="seat-panel-0" data-seat="0">
+        <!-- Fixed-height Control Bar -->
+        <div class="control-bar" id="control-bar">
+          <!-- Bidding controls -->
+          <div class="control-group hidden" id="bidding-controls">
+            <button type="button" class="action-btn btn-pass" data-bid="0">不叫</button>
+            <button type="button" class="action-btn btn-bid" data-bid="1">1分</button>
+            <button type="button" class="action-btn btn-bid" data-bid="2">2分</button>
+            <button type="button" class="action-btn btn-bid btn-bid-top" data-bid="3">3分 · 抢地主</button>
+          </div>
+
+          <!-- Playing controls -->
+          <div class="control-group hidden" id="playing-controls">
+            <button type="button" class="action-btn btn-pass" id="btn-pass">
+              <span>不出</span>
+              <kbd class="keycap">P</kbd>
+            </button>
+            <button type="button" class="action-btn btn-hint" id="btn-hint">
+              <span>提示</span>
+              <kbd class="keycap">H</kbd>
+            </button>
+            <button type="button" class="action-btn btn-clear" id="btn-clear">
+              <span>重选</span>
+              <kbd class="keycap">Esc</kbd>
+            </button>
+            <button type="button" class="action-btn btn-play" id="btn-play" disabled>
+              <span class="play-btn-text">出牌</span>
+              <span class="live-combo-badge hidden" id="live-combo-badge"></span>
+              <kbd class="keycap">Enter</kbd>
+            </button>
+          </div>
+
+          <!-- Passive wait indicator (prevents layout jump) -->
+          <div class="control-wait-pill hidden" id="wait-indicator">
+            <span class="wait-dot"></span>
+            <span id="wait-text">等待对手出牌…</span>
+          </div>
+        </div>
+
+        <!-- Human Info + Fanned Cards -->
+        <div class="human-dock">
+          <div class="human-plaque">
+            <div class="avatar-ring avatar-ring-human">
+              <div class="avatar-medallion avatar-human">我</div>
+              <span class="role-badge hidden" id="role-badge-0"></span>
+            </div>
+            <div class="human-meta">
+              <div class="seat-name" id="seat-name-0">你</div>
+              <div class="human-count-row">
+                <span class="card-count-badge card-count-human" id="card-count-0">
+                  <span class="count-num">0</span>
+                  <span class="count-unit">张</span>
+                </span>
+                <span class="warning-tag hidden" id="warning-tag-0">报单!</span>
+              </div>
+              <div class="seat-turn-tag hidden" id="turn-tag-0">你的回合</div>
+            </div>
+          </div>
+
+          <div class="hand-stage" id="hand-stage">
+            <div class="hand-cards" id="human-hand" role="group" aria-label="你的手牌"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SPECIAL COMBO VFX BANNER -->
+      <div class="vfx-overlay hidden" id="vfx-overlay" aria-hidden="true">
+        <div class="vfx-burst" id="vfx-burst">
+          <div class="vfx-title" id="vfx-title">炸弹!</div>
+          <div class="vfx-subtitle" id="vfx-subtitle">倍数 ×2</div>
+        </div>
+      </div>
+
+      <!-- IDLE WELCOME OVERLAY -->
+      <div class="modal-backdrop" id="welcome-overlay">
+        <div class="lacquer-modal welcome-modal">
+          <div class="modal-ornament-top"></div>
+          <div class="welcome-seal">锦绣</div>
+          <h2 class="welcome-title">锦绣斗地主</h2>
+          <p class="welcome-subtitle">经典三人斗地主 · 清茶博弈 · 智能牌友对决</p>
+
+          <div class="welcome-summary">
+            <div class="welcome-stat">
+              <span class="welcome-stat-label">当前欢乐豆</span>
+              <span class="welcome-stat-val gold-text" id="welcome-beans">3,000</span>
+            </div>
+            <div class="welcome-stat-sep"></div>
+            <div class="welcome-stat">
+              <span class="welcome-stat-label">历史战绩</span>
+              <span class="welcome-stat-val" id="welcome-stats">0胜 0负</span>
+            </div>
+          </div>
+
+          <div class="welcome-tips">
+            <span>支持单击与拖拽连选</span>
+            <span>·</span>
+            <span>Enter 出牌 / H 提示 / P 不出 / Esc 重选</span>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="cta-btn cta-primary" id="btn-start-game">开始游戏</button>
+            <button type="button" class="cta-btn cta-gold hidden" id="btn-welcome-refill">领取救济豆</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ROUND END SUMMARY MODAL -->
+      <div class="modal-backdrop hidden" id="round-end-modal" role="dialog" aria-modal="true" aria-labelledby="end-title">
+        <div class="lacquer-modal end-modal" id="end-modal-card">
+          <div class="modal-ornament-top"></div>
+          <div class="end-banner" id="end-banner">
+            <span class="end-badge" id="end-role-result">地主获胜</span>
+            <h2 class="end-title" id="end-title">大获全胜</h2>
+            <p class="end-spring-tag hidden" id="end-spring-tag">🌸 春天！倍数翻倍</p>
+          </div>
+
+          <div class="end-score-card">
+            <div class="score-row">
+              <span class="score-label">你的身份</span>
+              <span class="score-val" id="end-your-role">地主</span>
+            </div>
+            <div class="score-row">
+              <span class="score-label">底分 × 总倍数</span>
+              <span class="score-val" id="end-formula">3 × 2 = 6</span>
+            </div>
+            <div class="score-row">
+              <span class="score-label">特殊加成</span>
+              <span class="score-val" id="end-bonuses">无</span>
+            </div>
+            <div class="score-divider"></div>
+            <div class="score-row score-row-delta">
+              <span class="score-label">本局欢乐豆</span>
+              <span class="score-delta" id="end-delta">+600</span>
+            </div>
+            <div class="score-row">
+              <span class="score-label">当前余额</span>
+              <span class="score-val gold-text" id="end-total-beans">3,600</span>
+            </div>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="cta-btn cta-gold hidden" id="btn-end-refill">领取救济豆</button>
+            <button type="button" class="cta-btn cta-primary" id="btn-play-again">再来一局</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RULES MODAL -->
+      <div class="modal-backdrop hidden" id="rules-modal" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+        <div class="lacquer-modal rules-modal">
+          <div class="modal-header">
+            <h2 class="modal-title" id="rules-title">斗地主规则说明</h2>
+            <button type="button" class="modal-close" id="btn-close-rules" aria-label="关闭">✕</button>
+          </div>
+          <div class="rules-body">
+            <div class="rules-section">
+              <h3>一、发牌与叫地主</h3>
+              <p>一副牌共 54 张，每人发 17 张，留 3 张底牌。玩家按逆时针轮流叫分（不叫、1分、2分、3分），叫分最高者成为<strong>地主</strong>并获得 3 张底牌，率先出牌；其余两位成为<strong>农民</strong>联手对抗地主。若三人均不叫，将自动重新发牌。</p>
+            </div>
+            <div class="rules-section">
+              <h3>二、牌点大小与合法牌型</h3>
+              <p><strong>单牌大小：</strong>大王 &gt; 小王 &gt; 2 &gt; A &gt; K &gt; Q &gt; J &gt; 10 &gt; 9 &gt; 8 &gt; 7 &gt; 6 &gt; 5 &gt; 4 &gt; 3。</p>
+              <div class="rules-grid">
+                <div class="rule-chip"><strong>王炸</strong><span>大王 + 小王，最大牌型，压制一切</span></div>
+                <div class="rule-chip"><strong>炸弹</strong><span>四张同点数牌，压制除更大炸弹与王炸外所有牌型</span></div>
+                <div class="rule-chip"><strong>单张 / 对子 / 三张</strong><span>同点数 1 / 2 / 3 张</span></div>
+                <div class="rule-chip"><strong>三带一 / 三带二</strong><span>三张同点数 + 1 张单牌或 1 对</span></div>
+                <div class="rule-chip"><strong>顺子</strong><span>5 张及以上连续单牌（不含 2 与大小王）</span></div>
+                <div class="rule-chip"><strong>连对</strong><span>3 对及以上连续对子（不含 2 与大小王）</span></div>
+                <div class="rule-chip"><strong>飞机 / 带翅膀</strong><span>2 组及以上连续三张，可带等量单张或对子</span></div>
+                <div class="rule-chip"><strong>四带二</strong><span>四张同点数 + 两张单牌或两对</span></div>
+              </div>
+            </div>
+            <div class="rules-section">
+              <h3>三、倍数与胜负</h3>
+              <p>初始底分为叫分值（1~3分），每次打出<strong>炸弹</strong>或<strong>王炸</strong>总倍数翻倍（×2）；达成<strong>春天</strong>（地主胜且农民一张未出）或<strong>反春天</strong>（农民胜且地主仅出首手牌）总倍数再翻倍（×2）。地主胜负为双倍结算，农民各结单倍。</p>
+            </div>
+            <div class="rules-section">
+              <h3>四、操作与快捷键</h3>
+              <p>支持鼠标<strong>单击</strong>或<strong>按住左右拖拽</strong>连选多张手牌。键盘快捷键：<kbd>Enter</kbd> 出牌、<kbd>H</kbd> 智能提示、<kbd>P</kbd> 不出、<kbd>Esc</kbd> 重选 / 关闭弹窗。</p>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="cta-btn cta-primary" id="btn-rules-ok">我知道了</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
